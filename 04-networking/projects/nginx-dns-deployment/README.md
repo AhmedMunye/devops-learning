@@ -42,3 +42,18 @@ The project consists of an Ubuntu EC2 instance running an NGINX web server, with
 8. The browser renders the received HTML content.
 
 ![Project Architecture](diagrams/architecture.drawio.svg)
+
+## Project Result
+
+Successfully deployed an NGINX web server on AWS EC2 and accessed it through the custom subdomain `nginx.ahmedmunye.com`.
+
+![NGINX Welcome Page](screenshots/nginx-domain.png)
+
+## Key Learnings
+
+- Successful DNS resolution does not guarantee web server connectivity.
+- AWS security groups control which network traffic can reach an EC2 instance.
+- `systemctl` verifies service status, while `ss` identifies listening network sockets.
+- Automatically assigned public IPv4 addresses can change after stopping and restarting an EC2 instance. Elastic IPs provide a persistent public IP address.
+
+After completing the project, the EC2 instance was terminated and the Cloudflare DNS record was removed.
