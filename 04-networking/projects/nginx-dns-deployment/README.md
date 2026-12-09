@@ -41,4 +41,4 @@ The project consists of an Ubuntu EC2 instance running an NGINX web server, with
 7. NGINX processes the request and returns an HTTP response containing the default welcome page.
 8. The browser renders the received HTML content.
 
-![Project Architecture](diagrams/architecture.svg)
+![Project Architecture](diagrams/architecture.drawio.svg)
