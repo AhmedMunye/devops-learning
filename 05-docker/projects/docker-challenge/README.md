@@ -1,86 +1,111 @@
-# Multi-Container Web Application with Flask, Redis and NGINX
+# Multi-Container Application
 
-## Project Overview
+## Overview
 
-As part of the Containers and Docker module at CoderCo DevOps Academy, I containerised a Python Flask web application, integrated Redis to store a page visit counter and configured NGINX to distribute incoming requests across multiple Flask containers.
+A multi-container web application orchestrated using Docker
+Compose, featuring a Python Flask backend, Redis-based
+visit tracking and NGINX load balancing.
 
-This project demonstrates the practical application of containerisation, Docker networking, persistent storage, environment variables, horizontal scaling and load balancing.
-
-## Objectives
-
-- Build a Docker image containing a Flask application and its dependencies.
-- Configure Redis as a key-value store to maintain a page visit counter.
-- Use Docker Compose to manage multiple interconnected containers.
-- Configure a named volume to persist Redis data beyond the container lifecycle.
-- Use environment variables to configure the connection between Flask and Redis.
-- Scale the Flask application horizontally and configure NGINX as a reverse proxy and load balancer.
-
-## Technologies Used
-
-- Docker: Build images and run containerised applications.
-- Docker Compose: Define and manage multiple containerised services.
-- Python: Implement the application logic.
-- Flask: Provide the web application and HTTP routes.
-- Redis: Store and increment the page visit counter.
-- NGINX: Distribute incoming HTTP requests across Flask containers.
+The application separates request handling from data storage,
+allowing multiple Flask instances to share application state
+through a central Redis instance.
 
 ## Architecture
 
-The project consists of three services managed by Docker Compose: NGINX, Flask and Redis.
+![Architecture Diagram](diagrams/architecture.drawio.svg)
 
-NGINX is the entry point for incoming HTTP requests, multiple Flask containers handle application requests, and a shared Redis instance maintains the visit counter.
+All services communicate through an internal Docker network.
+Only NGINX publishes a port to the host.
 
 ### Request Flow
 
-1. A user accesses `http://localhost:5002/count` through a web browser.
-2. The HTTP request reaches the NGINX container through the published port.
-3. NGINX forwards the request to one of the available Flask containers.
-4. Flask connects to Redis using the service name `redis` on port 6379 through the internal Docker network.
-5. Redis increments the stored visit counter and returns the updated value.
-6. Flask generates an HTTP response containing the updated visit count.
-7. NGINX forwards the response to the user's browser.
+1. A client sends an HTTP request to NGINX on port 5002.
+2. NGINX forwards the request to one of the Flask instances.
+3. Flask connects to Redis using Docker's internal service
+   name resolution.
+4. Redis increments the shared visit counter.
+5. Flask returns the updated count through NGINX to the client.
 
-Redis uses a named Docker volume mounted at `/data` to retain its persisted data when containers are recreated.
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Docker | Application containerisation |
+| Docker Compose | Multi-container orchestration |
+| Python / Flask | Application backend |
+| Redis | Shared application state |
+| NGINX | Reverse proxy and load balancing |
+
+## Implementation
+
+- Built a lightweight Python application image using
+  a slim base image.
+- Configured container-to-container communication using
+  Docker's internal DNS.
+- Externalised Redis connection settings through
+  environment variables.
+- Configured a named volume to persist Redis data.
+- Configured horizontal scaling and NGINX request distribution
+  across Flask replicas.
 
 ## Running the Application
 
-From the project directory, build and start the services with three Flask replicas:
+### Prerequisites
+
+- Docker
+- Docker Compose
+
+Build and start the application with three Flask replicas:
 
 ```bash
 docker compose up -d --build --scale web=3
 ```
 
-Verify the running containers:
+Verify running containers:
 
 ```bash
 docker compose ps
 ```
 
-Access the application:
+### Application Endpoints
 
-- `http://localhost:5002/` — Welcome page.
-- `http://localhost:5002/count` — Page visit counter.
+| Endpoint | Description |
+|---|---|
+| `http://localhost:5002/` | Application home page |
+| `http://localhost:5002/count` | Shared visit counter |
 
-Stop and remove the containers while retaining the named volume:
+### Verification
+
+The home page displayed the Flask welcome message.
+
+![Flask welcome page](screenshots/homepage.png)
+
+The visit count increased each time I refreshed `/count` and
+persisted after I restarted the containers.
+
+![Visit counter showing 115 views](screenshots/count-page.png)
+
+### Shutdown
+
+Stop and remove containers while retaining the named volume:
 
 ```bash
 docker compose down
 ```
 
-## Project Result
+## Technical Learnings
 
-Successfully containerised and connected a Flask web application with Redis, providing a working page visit counter.
+- Container ports and published host ports serve different purposes.
+- Persistent storage allows saved application data to survive
+  container replacement.
+- Separating application state from request handling enables
+  multiple application instances to share the same data.
+- Horizontal scaling and load balancing solve different but
+  complementary problems.
+- Container startup does not guarantee application readiness.
 
-Extended the application with persistent storage, environment-based configuration, horizontal scaling and NGINX load balancing.
+## Project Status
 
-## Key Learnings
-
-- Docker images package applications and their dependencies, while containers are running instances of those images.
-- Containers can communicate using service names and internal ports without publishing every port to the host.
-- Named volumes allow persisted data to survive container removal and recreation.
-- Environment variables separate application configuration from application code.
-- Docker Compose manages multiple services through a single configuration file.
-- Horizontal scaling increases the number of application instances, while load balancing distributes incoming requests between them.
-- A running container does not necessarily mean the application inside it is ready to accept connections.
-
-This project was implemented in a local learning environment.
+This application demonstrates container orchestration,
+persistent storage and load balancing in a local development
+environment.
